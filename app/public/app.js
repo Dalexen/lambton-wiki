@@ -11,11 +11,8 @@
 (function () {
   'use strict';
 
-  // Forms with data-confirm="question" ask before they submit.
-  document.addEventListener('submit', function (e) {
-    var q = e.target.getAttribute && e.target.getAttribute('data-confirm');
-    if (q && !window.confirm(q)) e.preventDefault();
-  });
+  // Forms with data-confirm="question" ask before they submit: dialog.js
+  // shows the question in the page (see that file for why not confirm()).
 
   // ---- Suggestions ----
   // Each search box (data-suggest) fills its <datalist> with article titles

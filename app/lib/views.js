@@ -32,6 +32,7 @@ function page(title, body, bodyClass = '') {
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 ${body}
+<script src="/dialog.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>`;
