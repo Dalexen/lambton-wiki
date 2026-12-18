@@ -32,6 +32,7 @@ const state = { version: '', installing: false, running: false, error: '', log: 
 function note(line) {
   state.log.push(`${new Date().toISOString().slice(0, 19).replace('T', ' ')}  ${line}`);
   if (state.log.length > 60) state.log.shift(); // keep the last 60 lines
+  console.log(`reader: ${line}`);               // and in the container's log
 }
 
 // ---------- Installing kiwix-tools ----------
