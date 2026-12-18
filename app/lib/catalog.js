@@ -112,7 +112,10 @@ async function metalink(meta4) {
 async function wikipediaChoices(lang = 'eng') {
   const r = await search({ lang, category: 'wikipedia', count: 300 });
   const pick = r.entries.filter((e) => /^wikipedia_[a-z-]+_(100|top|top1m|all)$/.test(e.name));
-  return pick.sort((a, b) => a.size - b.size);
+  // The language's own Wikipedia first, smallest first; then variants such as
+  // Simple English ("wikipedia_en-simple_..."), also smallest first.
+  const variant = (e) => (/^wikipedia_[a-z]+-/.test(e.name) ? 1 : 0);
+  return pick.sort((a, b) => variant(a) - variant(b) || a.size - b.size);
 }
 
 module.exports = { search, entry, languages, categories, metalink, wikipediaChoices };

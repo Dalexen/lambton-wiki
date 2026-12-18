@@ -80,7 +80,17 @@ const SELECTIONS = {
   top1m: 'The million most-read articles',
   all: 'All of Wikipedia',
 };
-const selectionText = (name) => { const m = /^wikipedia_[a-z-]+_(\w+)$/.exec(name || ''); return m && SELECTIONS[m[1]] ? SELECTIONS[m[1]] : ''; };
+// Wikipedias that are a variant of a language ("wikipedia_en-simple_all").
+const VARIANTS = { simple: 'Simple English Wikipedia (easier words)' };
+// "wikipedia_en_top" → "The best-known articles (about 50,000)";
+// "wikipedia_en-simple_all" → "Simple English Wikipedia (easier words): all of it".
+const selectionText = (name, title) => {
+  const m = /^wikipedia_[a-z]+(?:-([a-z]+))?_(\w+)$/.exec(name || '');
+  if (!m || !SELECTIONS[m[2]]) return '';
+  if (!m[1]) return SELECTIONS[m[2]];
+  const variant = VARIANTS[m[1]] || title || name;
+  return m[2] === 'all' ? `${variant}: all of it` : `${variant}: ${SELECTIONS[m[2]].replace(/^./, (c) => c.toLowerCase())}`;
+};
 // Friendly names for the library's categories.
 const CATEGORIES = {
   wikipedia: 'Wikipedia', wiktionary: 'Wiktionary (dictionary)', wikivoyage: 'Wikivoyage (travel)', wikibooks: 'Wikibooks',
@@ -156,7 +166,7 @@ function homePage({ csrf, books, choices, admin, downloading, active, reader, fl
     <a class="lw-tile" href="/read/${esc(b.name)}">${bookIcon(b, 'lw-tile-icon')}
       <span class="lw-tile-name">${esc(b.title)}</span>
       <span class="cl-small cl-muted">${esc(flavourText(b.flavour))}</span>
-      <span class="cl-small">${fmtCount(b.articleCount)} articles${b.size ? ` &middot; ${fmtSize(b.size)}` : ''}</span></a>`).join('');
+      <span class="cl-small">${b.size ? fmtSize(b.size) : ''}</span></a>`).join('');
   const start = books.length ? '' : `
 <div class="cl-box">
   <div class="cl-box-title">Get started: download Wikipedia</div>
@@ -187,8 +197,8 @@ ${books.length ? `<div class="cl-box">
 // The suggested Wikipedia downloads, as a table with Download buttons.
 function choiceTable(choices, csrf, admin) {
   const rows = choices.map((e) => `<tr>
-    <td class="lw-grow"><b>${esc(selectionText(e.name) || e.title)}</b>
-      <div class="cl-small cl-muted">${esc(flavourText(e.flavour))} &middot; ${fmtCount(e.articleCount)} articles &middot; ${esc(fmtDate(e.issued))}</div></td>
+    <td class="lw-grow"><b>${esc(selectionText(e.name, e.title) || e.title)}</b>
+      <div class="cl-small cl-muted">${esc(flavourText(e.flavour))} &middot; ${esc(fmtDate(e.issued))}</div></td>
     <td class="nowrap">${fmtSize(e.size)}</td>
     <td class="actions">${admin ? postButton('/library/download', csrf, 'Download', { fields: { id: e.id, back: '/' }, icon: 'download', cls: 'cl-btn cl-btn-small cl-btn-primary' }) : ''}</td>
   </tr>`).join('');
@@ -247,7 +257,7 @@ function libraryPage({ csrf, q, lang, category, langs, cats, results, total, sta
       <td class="lw-icon-cell">${bookIcon(e)}</td>
       <td class="lw-grow"><b>${esc(e.title)}</b>${e.flavour ? ` <span class="cl-pill">${esc(e.flavour)}</span>` : ''}
         <div class="cl-small">${esc(e.summary)}</div>
-        <div class="cl-small cl-muted">${[esc(flavourText(e.flavour)), `${fmtCount(e.articleCount)} articles`, esc(fmtDate(e.issued)), esc(e.language)].join(' &middot; ')}</div></td>
+        <div class="cl-small cl-muted">${[esc(flavourText(e.flavour)), esc(fmtDate(e.issued)), esc(e.language)].join(' &middot; ')}</div></td>
       <td class="nowrap">${fmtSize(e.size)}</td>
       <td class="actions">${action}</td></tr>`;
   }).join('');
@@ -316,7 +326,7 @@ function booksPage({ csrf, books, files, admin, downloading, reader, flashMsg, f
     <td class="lw-icon-cell">${bookIcon(b)}</td>
     <td class="lw-grow"><a href="/read/${esc(b.name)}"><b>${esc(b.title)}</b></a>
       <div class="cl-small">${esc(b.summary)}</div>
-      <div class="cl-small cl-muted">${[esc(flavourText(b.flavour)), `${fmtCount(b.articleCount)} articles`, esc(fmtDate(b.issued)), esc(b.file || '')].filter(Boolean).join(' &middot; ')}</div></td>
+      <div class="cl-small cl-muted">${[esc(flavourText(b.flavour)), esc(fmtDate(b.issued)), esc(b.file || '')].filter(Boolean).join(' &middot; ')}</div></td>
     <td class="nowrap">${fmtSize(b.size)}</td>
     <td class="actions">${admin && b.file ? postButton('/books/delete', csrf, 'Delete', { fields: { file: b.file }, cls: 'cl-btn cl-btn-small cl-btn-danger', confirm: `Delete \u201c${b.title}\u201d from the server? It would have to be downloaded again.` }) : ''}</td></tr>`).join('');
   const unread = files.filter((f) => !books.some((b) => b.file === f));
