@@ -92,8 +92,40 @@ async function libraryIcon(res, id) {
 
 // Full-text search in one book. kiwix-serve answers in RSS:
 // <item><title>…</title><link>/k/content/<book>/<path></link><description>…<b>word</b>…</description><wordCount>…</wordCount></item>
+// Wikipedia's behind-the-scenes pages ("Category:Moon", "Template:…",
+// "Portal:…"): listed after real articles in results and suggestions.
+const BACKSTAGE = /^(Category|Template|Portal|Help|Wikipedia|File|Module|Draft|Talk|User|Special|MediaWiki|TimedText|Book)( talk)?:/i;
+const isBackstage = (title) => BACKSTAGE.test(String(title || ''));
+// Real articles first, keeping each group in the reader's order.
+const articlesFirst = (list, titleOf) => [...list.filter((x) => !isBackstage(titleOf(x))), ...list.filter((x) => isBackstage(titleOf(x)))];
+
+// Search a book, a page at a time. The reader ranks behind-the-scenes pages
+// alongside articles (a search for "moon" starts with six Category pages), so
+// the first GATHER results are fetched in one go and put articles first.
+// Past those, pages come from the reader in its own order. Recent searches
+// are kept for two minutes, so the next page doesn't search again.
+const GATHER = 140;              // the most the reader gives in one answer
+const recent = new Map();        // "book|query" → { at, total, results }
 async function searchBook(book, q, start, perPage) {
-  const p = new URLSearchParams({ 'books.name': book, pattern: q, start: String(start), pageLength: String(perPage), format: 'xml' });
+  const key = `${book}|${q.toLowerCase()}`;
+  let first = recent.get(key);
+  if (!first || Date.now() - first.at > 120e3) {
+    const r = await readerSearch(book, q, 0, GATHER);
+    first = { at: Date.now(), total: r.total, results: articlesFirst(r.results, (x) => x.title) };
+    recent.set(key, first);
+    if (recent.size > 30) recent.delete(recent.keys().next().value); // forget the oldest
+  }
+  const got = first.results.length;
+  if (start >= got) return readerSearch(book, q, start, perPage);
+  let results = first.results.slice(start, start + perPage);
+  // A page that runs past the gathered results: top it up from the reader.
+  if (start + perPage > got && first.total > got) results = results.concat((await readerSearch(book, q, got, start + perPage - got)).results);
+  return { total: first.total, results };
+}
+
+// One request to the reader's full-text search: { total, results }.
+async function readerSearch(book, q, start, count) {
+  const p = new URLSearchParams({ 'books.name': book, pattern: q, start: String(start), pageLength: String(count), format: 'xml' });
   const r = await kiwix.get(`${kiwix.ROOT}/search?${p}`);
   if (r.status === 404 || r.status === 400) return { total: 0, results: [] };
   if (r.status !== 200) throw new Error(`The reader answered ${r.status}.`);
@@ -177,10 +209,13 @@ async function routes(req, res, url) {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
     if (!isBookName(book) || !q) return json(res, []);
     try {
-      const r = await kiwix.get(`${kiwix.ROOT}/suggest?${new URLSearchParams({ 'books.name': book, term: q, count: '10' })}`, { timeout: 8e3 });
+      // The reader's suggest takes the book as "content" (not "books.name" as search does).
+      const r = await kiwix.get(`${kiwix.ROOT}/suggest?${new URLSearchParams({ content: book, term: q, count: '20' })}`, { timeout: 8e3 });
       const list = r.status === 200 ? JSON.parse(r.body) : [];
-      // [{ label, value, path, kind: "path" | "pattern" }] → titles with their reader address.
-      return json(res, list.filter((s) => s.kind !== 'pattern' && s.path).map((s) => ({ title: kiwix.unxml(String(s.value || s.label).replace(/<[^>]*>/g, '')), href: `/read/${book}/${String(s.path).split('/').map(encodeURIComponent).join('/')}` })));
+      // [{ label, value, path, kind: "path" | "pattern" }] → titles with their reader address,
+      // real articles first, ten at most.
+      const found = list.filter((s) => s.kind !== 'pattern' && s.path).map((s) => ({ title: kiwix.unxml(String(s.value || s.label).replace(/<[^>]*>/g, '')), href: `/read/${book}/${String(s.path).split('/').map(encodeURIComponent).join('/')}` }));
+      return json(res, articlesFirst(found, (x) => x.title).slice(0, 10));
     } catch {
       return json(res, []);
     }

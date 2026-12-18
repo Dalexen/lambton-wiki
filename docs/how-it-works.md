@@ -52,10 +52,16 @@ it points.
 ## Search
 
 - **Suggestions** while typing come from kiwix-serve's title index
-  (`/k/suggest?books.name=<book>&term=…`). Picking one opens it directly.
+  (`/k/suggest?content=<book>&term=…`; suggest names the book `content`,
+  unlike search). Picking one opens it directly.
 - **Search** uses the book's full-text index (`/k/search?books.name=…&pattern=…&format=xml`),
   25 results a page, each with a snippet. The snippet's HTML is reduced to
   its bold words before it's shown.
+- Wikipedia's behind-the-scenes pages (`Category:`, `Template:`, `Portal:`…)
+  come after real articles, in both. kiwix-serve ranks them alongside
+  articles, so Wiki fetches the first 140 results in one go, puts articles
+  first and pages through them itself (kept for two minutes); results past
+  140 come straight from kiwix-serve.
 
 With several books, a menu beside the search box picks which one to search.
 
