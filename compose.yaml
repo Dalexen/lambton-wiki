@@ -1,0 +1,22 @@
+# =============================================================================
+# Wiki (codename Lambton) with Docker Compose.
+#   docker compose up -d      then open http://<this server>:8090
+# Keep it on your home network (or a VPN such as Tailscale); don't forward
+# port 8090 from your router.
+# =============================================================================
+services:
+  lambton:
+    build: .
+    container_name: lambton-wiki
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      TZ: UTC
+      # Shown on the pages so people know where to find the books:
+      LIBRARY_HINT: ./library
+      # Sign in with WebMail accounts (leave empty for a password just for Wiki):
+      WEBMAIL_URL: ""
+    volumes:
+      - ./data:/data              # settings, the Kiwix reader, its book list
+      - ./library:/library        # downloaded books (.zim files)

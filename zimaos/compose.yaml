@@ -1,0 +1,70 @@
+# =============================================================================
+# Wiki (codename Lambton) for ZimaOS / CasaOS.
+# In the dashboard: App Store › Custom install (the "+" button) › Import, paste
+# this file, Install. The app downloads its own code from GitHub the first
+# time it starts, and then the Kiwix reader.
+#   Settings and the reader:  /DATA/AppData/lambton/data
+#   Downloaded books (.zim):  /DATA/Media/Wiki
+# Open it from the dashboard tile, or http://<server>:8090
+# =============================================================================
+name: lambton
+services:
+  lambton:
+    container_name: lambton-wiki
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    # Install (or update) the app code from the GitHub release, then start it.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        # The version to install. Written out in full on each line below, because ZimaOS
+        # expands "$" variables in this command a second time, which would blank them.
+        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.0.0" ]; then
+          echo "Installing Wiki 1.0.0"
+          rm -rf /tmp/lw && mkdir -p /tmp/lw
+          wget -qO- "https://github.com/Dalexen/lambton-wiki/archive/refs/tags/v1.0.0.tar.gz" | tar xz -C /tmp/lw
+          rm -rf /app/* && cp -r /tmp/lw/*/app/. /app/ && echo "1.0.0" > /app/VERSION
+        fi
+        exec node server.js
+    ports:
+      - target: 8090
+        published: "8090"
+        protocol: tcp
+    environment:
+      TZ: UTC
+      LIBRARY_HINT: /DATA/Media/Wiki
+      # Sign in with WebMail accounts; the admin password is WebMail's.
+      # Empty = Wiki asks for its own admin password instead.
+      WEBMAIL_URL: http://192.168.12.147:8085
+    volumes:
+      - type: bind
+        source: /DATA/AppData/lambton/app
+        target: /app
+      - type: bind
+        source: /DATA/AppData/lambton/data
+        target: /data
+      - type: bind
+        source: /DATA/Media/Wiki
+        target: /library
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: lambton
+  author: Lambton Wiki contributors
+  developer: Lambton Wiki contributors
+  category: Utilities
+  title:
+    en_us: Wiki
+  tagline:
+    en_us: Wikipedia and other reference books, offline, on your home server
+  description:
+    en_us: Download Wikipedia (or any book from the Kiwix library) once, then search and read it from any device at home, with or without the internet. Uses the open-source Kiwix reader.
+  icon: https://raw.githubusercontent.com/Dalexen/lambton-wiki/main/app/public/icon.svg
+  scheme: http
+  port_map: "8090"
+  index: /

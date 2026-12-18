@@ -1,0 +1,71 @@
+/* ===========================================================================
+   style.css — Wiki's own additions (codename Lambton) to the shared Classic
+   Live theme (classic.css). Names start with "lw-".
+   =========================================================================== */
+
+/* Forms that are just one button sit in line with other buttons. */
+.lw-inline { display: inline; }
+/* A row of form controls. */
+.lw-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lw-row input[type=search] { flex: 1; min-width: 180px; }
+.lw-auto { width: auto; max-width: 260px; }
+.lw-navnote { margin: 4px 8px; }
+.lw-error { color: var(--cl-bad); }
+.lw-grow { width: 100%; }
+.lw-check { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+
+/* Search boxes: the box takes the spare width. */
+.lw-search { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lw-search input[type=search] { flex: 1; min-width: 160px; }
+.lw-book-select { width: auto; max-width: 220px; }
+.cl-toolbar .lw-search { flex: 1; max-width: 560px; flex-wrap: nowrap; }
+.cl-toolbar .lw-search .cl-btn { white-space: nowrap; }
+
+/* The home page: logo, name and a big search box in the middle. */
+.lw-hero { text-align: center; padding: 26px 10px 18px; }
+.lw-hero-logo svg { width: 72px; height: 72px; }
+.lw-hero h1 { margin: 6px 0 2px; font-size: 26px; font-weight: normal; color: #1f3b63; }
+.lw-hero p { margin: 4px 0 14px; }
+.lw-search-big { max-width: 620px; margin: 0 auto; }
+.lw-search-big input[type=search] { height: 32px; font-size: 15px; }
+.lw-hero-links { font-size: 12px; }
+.lw-hero-links .cl-icon { vertical-align: -3px; }
+
+/* My books as tiles. */
+.lw-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.lw-tile { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid #d5e2f1; border-radius: 4px; color: var(--cl-text); background: #fff; }
+.lw-tile:hover { text-decoration: none; background: linear-gradient(to bottom, #f4f9fe, #e4effb); border-color: #b9d1ee; }
+.lw-tile-name { font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw-tile-icon, .lw-book-icon { display: flex; align-items: center; justify-content: center; border: 1px solid #c9d8ea; border-radius: 3px; background: #f3f7fb; overflow: hidden; flex: none; }
+.lw-tile-icon { width: 48px; height: 48px; }
+.lw-book-icon { width: 36px; height: 36px; }
+.lw-tile-icon img, .lw-book-icon img { width: 100%; height: 100%; object-fit: contain; }
+.lw-tile-icon .cl-icon, .lw-book-icon .cl-icon { width: 22px; height: 22px; }
+.lw-icon-cell { width: 40px; }
+.lw-list td { vertical-align: top; }
+.lw-state { min-width: 190px; }
+.lw-state .cl-small { display: block; margin-top: 2px; }
+
+/* Search results. */
+.lw-results { list-style: none; margin: 0; padding: 4px 12px; }
+.lw-result { padding: 9px 0; border-bottom: 1px solid var(--cl-line-soft); }
+.lw-result:last-child { border-bottom: 0; }
+.lw-result-title { font-size: 14px; font-weight: bold; }
+.lw-snippet { margin: 3px 0; line-height: 1.45; color: #2b3a4c; }
+.lw-snippet b { background: #fff3b0; font-weight: bold; }
+.lw-pager { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 8px 0 12px; }
+
+/* Reading: the navigation pane steps aside and the article fills the page. */
+.lw-reading-page { overflow: hidden; }
+.lw-reading .cl-nav { display: none; }
+.lw-reading .cl-main { padding: 0; overflow: hidden; display: flex; }
+.lw-frame { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+
+/* Reader messages on the Settings page. */
+.lw-log { margin: 0; max-height: 260px; overflow: auto; font: 11px/1.45 Consolas, "Courier New", monospace; white-space: pre-wrap; color: #34495e; }
+
+/* Small screens: the toolbar search wraps under the buttons. */
+@media (max-width: 700px) {
+  .cl-toolbar .lw-search { flex-basis: 100%; max-width: none; order: 5; }
+  .lw-book-select { max-width: 140px; }
+}
