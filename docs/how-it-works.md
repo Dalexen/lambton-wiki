@@ -123,4 +123,5 @@ restarting the reader are for the administrator.
 | `/data/library.xml` | Kiwix's book list (rebuilt from the .zim files). |
 | `/data/kiwix/<version>/` | The installed kiwix-tools. |
 | `/data/signin.json` | Remembered sign-ins (hashes) and, without WebMail, the admin password hash. |
+| `/data/sessions.json` | Who is signed in, so a restart or update doesn't sign anyone out. Holds only a SHA-256 of each session id; sessions end after 12 hours without a visit. |
 | `/library/*.zim` | The books. |
