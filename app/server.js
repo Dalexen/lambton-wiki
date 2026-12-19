@@ -28,7 +28,7 @@ const { html, json, send, redirect, isBookName } = util;
 
 // Sign-in with your WebMail account (any WebMail user may read).
 const auth = signin.create({
-  appName: config.APP_NAME, cookie: 'lw_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL,
+  appName: config.APP_NAME, cookie: 'lw_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'wiki',
   page: (title, inner) => views.signinPage(title, inner),
 });
 

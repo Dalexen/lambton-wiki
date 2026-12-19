@@ -15,7 +15,7 @@ commented throughout.
 | `app/lib/kiwix.js` | Installs kiwix-tools, builds the book list, runs and restarts kiwix-serve, reads its catalogue, passes requests through. |
 | `app/lib/catalog.js` | The Kiwix online library: search, languages, kinds, one book, Metalinks, the Wikipedia choices. |
 | `app/lib/downloads.js` | The download queue: mirrors, resuming, the free-space check, SHA-256 check, pause, resume, cancel, deleting books. |
-| `app/lib/signin.js` | Sign-in with WebMail accounts (shared with the other home apps), with a 30-day offline fallback and its own admin password when there's no WebMail. Sign-ins are kept across restarts in `sessions.json` (hashed ids only). |
+| `app/lib/signin.js` | Sign-in for people, shared with the other home apps: through the Accounts app when `ACCOUNTS_URL` is set (with a scrambled copy of the list, so sign-ins work while Accounts is off), else with WebMail accounts (with a 30-day offline fallback), else Wiki's own admin password. Sign-ins are kept across restarts in `sessions.json` (hashed ids only). |
 | `app/lib/views.js` | The HTML of every page. |
 | `app/lib/icons.js` | The shared "Classic Live" icon set and app logos. |
 | `app/public/classic.css` | The shared "Classic Live" theme. |

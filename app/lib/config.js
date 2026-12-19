@@ -22,6 +22,7 @@ module.exports = {
   // WebMail's address, for signing in with WebMail accounts (e.g.
   // http://192.168.12.147:8085). Empty = Wiki has its own admin password.
   WEBMAIL_URL: env('WEBMAIL_URL', ''),
+  ACCOUNTS_URL: env('ACCOUNTS_URL', ''),                    // the Accounts app's address, for signing in with home accounts (checked before WEBMAIL_URL)
 
   // Kiwix: the open-source offline reader for .zim files. kiwix-serve runs
   // inside this app on a private port; the pages pass articles through.

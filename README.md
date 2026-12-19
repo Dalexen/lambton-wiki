@@ -58,6 +58,15 @@ addresses** (192.168.x.x, 10.x.x.x, 172.16–31.x.x, and Tailscale's
 100.64–127.x.x). To read away from home, use a VPN such as
 [Tailscale](https://tailscale.com/). Don't forward port 8090 from your router.
 
+## Home accounts
+
+With the [Accounts](https://github.com/Dalexen/gracechurch-accounts) app, set `ACCOUNTS_URL` to its
+address (for example `http://192.168.1.20:8094`) and press **Allow** next to Wiki on
+Accounts' Apps page. People then sign in with their home account, and Accounts decides who
+may use Wiki and who is an administrator here. Wiki keeps a scrambled copy of the list, so
+sign-ins keep working while Accounts is off. Without `ACCOUNTS_URL`, Wiki works as
+described above.
+
 ## Settings
 
 In the app (**Settings**, administrator only): which language the library
@@ -72,6 +81,7 @@ As environment variables, all optional:
 | `DATA_DIR` | `/data` | Settings, the installed reader and its book list. |
 | `LIBRARY_DIR` | `/library` | Where books (`.zim` files) are saved. |
 | `LIBRARY_HINT` | (none) | The same folder as people see it on the server (shown on the pages). |
+| `ACCOUNTS_URL` | (none) | The Accounts app's address, to sign in with home accounts (checked before `WEBMAIL_URL`). |
 | `WEBMAIL_URL` | (none) | WebMail's address, to sign in with WebMail accounts. |
 | `ALLOW_PUBLIC` | `false` | `true` answers any address. |
 | `KIWIX_PORT` | `8091` | The reader's private port inside the container. |

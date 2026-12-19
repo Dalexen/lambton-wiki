@@ -131,3 +131,23 @@ restarting the reader are for the administrator.
 | `/data/signin.json` | Remembered sign-ins (hashes) and, without WebMail, the admin password hash. |
 | `/data/sessions.json` | Who is signed in, so a restart or update doesn't sign anyone out. Holds only a SHA-256 of each session id; sessions end after 12 hours without a visit. |
 | `/library/*.zim` | The books. |
+
+## Signing in with Accounts
+
+When `ACCOUNTS_URL` is set, `lib/signin.js` checks sign-ins with the Accounts app first:
+
+1. **Joining.** Wiki makes an id and a random key, keeps them in `signin.json`
+   (readable by this app only) and asks to join (`POST /api/apps/join`), sending only a
+   SHA-256 of the key. The administrator presses **Allow** on Accounts' Apps page. Until
+   then, the sign-in page says so and Wiki uses WebMail (or its own password) as before.
+2. **Checking a sign-in.** `POST /api/auth/check` with the user name and password, and the
+   key as `Authorization: Bearer <id>.<key>`. Accounts answers whether the password is
+   right and what the person may do in Wiki: use it, administer it, or nothing.
+3. **The copy.** Every five minutes (every minute while waiting to be allowed), Wiki
+   copies the people who may use it (`GET /api/directory`): user names, other names
+   (email address, aliases), names, roles and scrypt verifiers, never passwords. People
+   who were removed, turned off or lost access are signed out.
+4. **Accounts off.** If Accounts can't be reached, sign-ins are checked against the copy,
+   so the same user names and passwords keep working. People who aren't on the copy aren't
+   let in through WebMail either.
+
