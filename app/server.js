@@ -30,6 +30,15 @@ const { html, json, send, redirect, isBookName } = util;
 const auth = signin.create({
   appName: config.APP_NAME, cookie: 'lw_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'wiki',
   page: (title, inner) => views.signinPage(title, inner),
+  // The first-use screens when Wiki runs on its own (see lib/signin.js).
+  welcome: {
+    about: 'Read Wikipedia and other reference books offline: Wiki downloads them once and serves them to everyone at home.',
+    next: [
+      { href: '/library', label: 'Kiwix library', text: 'choose a Wikipedia (or another book) to download' },
+      { href: '/downloads', label: 'Downloads', text: 'follow a download' },
+      { href: '/settings', label: 'Settings', text: 'where books are saved' },
+    ],
+  },
 });
 
 // ---------- Static files ----------
