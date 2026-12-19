@@ -23,7 +23,7 @@ services:
         # The version to install. Written out in full on each line below, because ZimaOS
         # expands "$" variables in this command a second time, which would blank them.
         if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.2.0" ]; then
-          echo "Installing Wiki 1.0.0"
+          echo "Installing Wiki 1.2.0"
           rm -rf /tmp/lw && mkdir -p /tmp/lw
           wget -qO- "https://github.com/Dalexen/lambton-wiki/archive/refs/tags/v1.2.0.tar.gz" | tar xz -C /tmp/lw
           rm -rf /app/* && cp -r /tmp/lw/*/app/. /app/ && echo "1.2.0" > /app/VERSION
