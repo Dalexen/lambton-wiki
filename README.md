@@ -19,6 +19,12 @@ Articles are read by **kiwix-serve**, the Kiwix project's own open-source
 reader, which Wiki downloads (and checks) on its first start and runs
 inside the app.
 
+
+## What's new in 1.3.0
+
+- **Updates itself**: an Updates page for administrators checks GitHub for new releases, installs one with a click, and can install them by itself at night (3–5 a.m.).
+- **Remember this computer**: a box on the sign-in page keeps you signed in on that device for 30 days.
+
 ## Install with Docker Compose
 
 ```bash
